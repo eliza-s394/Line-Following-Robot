@@ -2,20 +2,16 @@
 Purpose: uses TCRT5000 5 Channel digital IR sensors to program robot to follow a straight line
 Date Created: November 20, 2026
 
-Description: first success - robot starts running when the middle IR sensor detects the line, robot
-follows line and will correct itself when it drifts. need to write code so robot starts running BEFORE 
-it sees the line (robot moves forward on white surface, comes in contact with the line, and then follows it)
+Description: second success - robot starts moves forward on the white surface and when the MIDDLE IR sensor detects the line, robot starts
+to follow the line. need to fix the motor speed constantly incrementing if IR sensor reads the line for multiple iterations; should only increment once and
+reset when middle IR sensor detects the line. right now only one IR sensor can be active at a time -> will need to change if-else statements to 
+just if statements when the line curves (so more than one IR sensor can be on at the same time)
+
+The Approach: first tried to put the entire code inside void loop() of the previous version (first success) so it would only run if the middle 
+sensor detected a black line which did not work (only true for a split second). to fix -> ended up creating a function followLine() to make code easier to read and added a sawLine variable so code 
+runs when the middle IR sensor detects the line once 
 */
 
-
-/*
-This is a test sketch for the Adafruit assembled Motor Shield for Arduino v2
-It won't work with v1.x motor shields! Only for the v2's with built in PWM
-control
-
-For use with the Adafruit Motor Shield v2
----->	http://www.adafruit.com/products/1438
-*/
 
 #include <Adafruit_MotorShield.h>
 
@@ -36,9 +32,9 @@ int right = 4;
 int middle = 5;
 int left = 6;
 int farLeft = 7;
-int count = 0;
 
-
+int baseSpeedLeft = 103;
+int baseSpeedRight = 100;
 int speedLeft = 103; // base speed;
 int speedRight = 100; // base speed;
 
@@ -47,6 +43,8 @@ bool isLeft = false;
 bool isFarLeft = false;
 bool isRight = false;
 bool isFarRight = false;
+
+bool sawLine = false;
 
 void setup() {
   Serial.begin(9600);           // set up Serial library at 9600 bps
@@ -73,7 +71,18 @@ void setup() {
 
 void loop() {
   // uint8_t i;
+  leftMotor->run(BACKWARD);
+  rightMotor->run(BACKWARD);
+  if (digitalRead(middle)==0){
+    sawLine = true;
+  }
+  if (sawLine){
+    followLine();
+  }
+}
 
+void followLine(){
+  
   // if middle IR sensor reads black line
   if (digitalRead(middle) == 0){
     isOnLine = true;
@@ -94,11 +103,16 @@ void loop() {
     isLeft = false;
     isOnLine = false;
     speedLeft += 30 ;
+  }/*
+  else{ // 
+    Serial.print(isLeft);
+    Serial.print(isOnLine);
+    Serial.println(isRight);
+    speedLeft = baseSpeedLeft;
+    speedRight = baseSpeedRight;
+    
   }
-  else{
-    isOnLine = false;
-    isLeft = false;
-  }
+  */
   leftMotor->setSpeed(speedLeft);
   rightMotor->setSpeed(speedRight);
   while (isOnLine){
@@ -147,4 +161,9 @@ void loop() {
 
 
 }
+
   
+ 
+      
+
+
