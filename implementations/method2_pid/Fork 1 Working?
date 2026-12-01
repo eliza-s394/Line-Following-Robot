@@ -1,3 +1,7 @@
+#include <Adafruit_MotorShield.h>
+Adafruit_MotorShield AFMS = Adafruit_MotorShield();
+Adafruit_DCMotor *M1 = AFMS.getMotor(1);
+Adafruit_DCMotor *M2 = AFMS.getMotor(2);
 /*
 Purpose: proportional control algorithm of PID
 Description: Incomplete functionality, see comments on line 109-111
@@ -12,11 +16,11 @@ int farRight = A4;
 
 // assigns a position value to each IR sensor
 // position values determined experimentally -> "directly" connected to the PWM error of the motors
-int farLeftPos = -60;
+//int farLeftPos = -60;
 int leftPos = -30;
 int middlePos = 0;
 int rightPos = 30;
-int farRightPos = 60;
+//int farRightPos = 0;
 int lineAbsentBase;
 
 // PID values
@@ -33,6 +37,17 @@ int leftBaseSpeed;
 int rightBaseSpeed; 
 
 void setup() {
+  Serial.println("Adafruit Motorshield v2 - DC Motor test!");
+
+  if (!AFMS.begin()) 
+  {         // create with the default frequency 1.6KHz
+   // if (!AFMS.begin(1000)) {  // OR with a different frequency, say 1KHz
+    Serial.println("Could not find Motor Shield. Check wiring.");
+    while (1);
+  }
+  Serial.println("Motor Shield found.");
+
+
   // put your setup code here, to run once:
   pinMode(farLeft, INPUT);
   pinMode(left, INPUT);
@@ -46,18 +61,30 @@ void setup() {
   leftBaseSpeed = 100;
   rightBaseSpeed = 100;
   
-  kp = 1; // when kp = 1, same as error (just truncated) -> kp just scales error the factor kp
+  kp = 1.8; // when kp = 1, same as error (just truncated) -> kp just scales error the factor kp
+  M1->setSpeed(rightBaseSpeed);
+  M2->setSpeed(leftBaseSpeed);
+  M1->run(FORWARD);
+  M2->run(FORWARD);
+  M1->run(RELEASE);
+  M2->run(RELEASE);
 }
 int count = 0;
 
 void loop() {
   // read values of each IR sensor
-  int valFarLeft = analogRead(farLeft);
+  //int valFarLeft = analogRead(farLeft);
   int valLeft = analogRead(left);
   int valMiddle= analogRead(middle);
-  int valFarRight = analogRead(farRight);
   int valRight = analogRead(right);
-  
+ // int valFarRight = analogRead(farRight);
+  Serial.print("valLeft");
+  Serial.println(valLeft);
+
+  M1->run(FORWARD);
+  M2->run(FORWARD);
+  M1->setSpeed(leftSpeed);
+  M2->setSpeed(rightSpeed);
 /*
    Serial.print("farLeft: ");
   Serial.println(analogRead(farLeft));
@@ -75,25 +102,25 @@ void loop() {
 */
   
   // simulates analog readings from IR sensors
-  valFarLeft = 30;
+ /* valFarLeft = 30;
   valLeft = 30;
   valMiddle = 30; 
   valRight = 400;
-  valFarRight = 34;
+  valFarRight = 34;*/
   
   // checks valid IR sensor readings; if below base threshold over white surface, 
   // sends reading to 0 as to avoid negative weights in weighted calculation
-  int newValFarLeft = check(valFarLeft, lineAbsentBase);
+  //int newValFarLeft = check(valFarLeft, lineAbsentBase);
   int newValLeft = check(valLeft, lineAbsentBase);
   int newValMiddle = check(valMiddle, lineAbsentBase);
   int newValRight = check(valRight, lineAbsentBase);
-  int newValFarRight = check(valFarRight, lineAbsentBase);
+  //int newValFarRight = check(valFarRight, lineAbsentBase);
   
   
   double weightedAvg;
   double errorPWM;
   double errorSpeedPercent;
-  weightedAvg = calculateWeightedAvg(newValFarLeft-lineAbsentBase, newValLeft-lineAbsentBase, newValMiddle-lineAbsentBase, newValRight-lineAbsentBase, newValFarRight-lineAbsentBase);
+  weightedAvg = calculateWeightedAvg(newValLeft-lineAbsentBase, newValMiddle-lineAbsentBase, newValRight-lineAbsentBase);
   errorPWM = weightedAvg;	
   
   steeringValue = proportionalControl(errorPWM);
@@ -136,15 +163,15 @@ void loop() {
   
 }
 
-double calculateWeightedAvg(int valFarLeft, int valLeft, int valMiddle, int valRight, int valFarRight){
+double calculateWeightedAvg(int valLeft, int valMiddle, int valRight){
   // parameters = the IR sensor readings = weights
-  double sumOfWeights = valFarLeft + valLeft + valMiddle + valRight + valFarRight;
-  double val1 = farLeftPos*valFarLeft;
-  double val2 = leftPos*valLeft;
-  double val3 = middlePos*valMiddle;
-  double val4 = rightPos*valRight;
-  double val5 = farRightPos*valFarRight;
-  double numerator = val1 + val2 + val3 + val4 + val5;
+  double sumOfWeights = valLeft + valMiddle + valRight;
+  //double val1 = farLeftPos*valFarLeft;
+  double val1 = leftPos*valLeft;
+  double val2 = middlePos*valMiddle;
+  double val3 = rightPos*valRight;
+  //double val5 = farRightPos*valFarRight;
+  double numerator = val1 + val2 + val3;
   double weightedAvg = numerator / sumOfWeights;
   return weightedAvg;
 }
@@ -181,3 +208,4 @@ double prop(double errorBySpeedPercent){
 }
 
 */
+
