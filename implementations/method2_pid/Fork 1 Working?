@@ -61,7 +61,7 @@ void setup() {
   leftBaseSpeed = 100;
   rightBaseSpeed = 100;
   
-  kp = 1.8; // when kp = 1, same as error (just truncated) -> kp just scales error the factor kp
+  kp = 1; // when kp = 1, same as error (just truncated) -> kp just scales error the factor kp
   M1->setSpeed(rightBaseSpeed);
   M2->setSpeed(leftBaseSpeed);
   M1->run(FORWARD);
