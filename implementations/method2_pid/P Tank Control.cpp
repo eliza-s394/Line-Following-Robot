@@ -1,7 +1,7 @@
 #include <Adafruit_MotorShield.h>
 Adafruit_MotorShield AFMS = Adafruit_MotorShield();
 Adafruit_DCMotor *M1 = AFMS.getMotor(2);
-Adafruit_DCMotor *M2 = AFMS.getMotor(4);
+Adafruit_DCMotor *M2 = AFMS.getMotor(1);
 /*
 Purpose: proportional control algorithm of PID
 Description: Incomplete functionality, see comments on line 109-111
@@ -156,7 +156,7 @@ void loop() {
   	leftSpeed = leftBaseSpeed + steeringValue;
     rightSpeed = rightBaseSpeed + steeringValue;
     M1->setSpeed(rightSpeed*0.4);
-    M2->setSpeed(leftSpeed*0.1);
+    M2->setSpeed(leftSpeed*0.4);
     //if (count == 1){ 
       /*
       count = 0: left is 154 and right is 55
@@ -182,7 +182,7 @@ void loop() {
   {
     M1->run(BACKWARD);
     M2->run(FORWARD);
-    M1->setSpeed(rightSpeed*0.1);
+    M1->setSpeed(rightSpeed*0.4);
     M2->setSpeed(leftSpeed*0.4);
   	leftSpeed = leftBaseSpeed + steeringValue;
     rightSpeed = rightBaseSpeed + steeringValue;
@@ -253,5 +253,3 @@ double prop(double errorBySpeedPercent){
 double prop(double errorBySpeedPercent){
 	return kp*errorBySpeedPercent;
 }
-
-*/
