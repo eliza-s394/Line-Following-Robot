@@ -65,7 +65,7 @@ void setup() {
   leftBaseSpeed = 100;
   rightBaseSpeed = 100;
   
-  kp = 1.5; // when kp = 1, same as error (just truncated) -> kp just scales error the factor kp
+  kp = 1; // when kp = 1, same as error (just truncated) -> kp just scales error the factor kp
   M1->setSpeed(rightBaseSpeed);
   M2->setSpeed(leftBaseSpeed);
   M1->run(FORWARD);
@@ -150,11 +150,13 @@ void loop() {
   steeringValue = proportionalControl(errorPWM);
   
   // if the line is to the left
-  if (errorPWM < -0.2){
+  if (errorPWM < -0.5){
     M2->run(BACKWARD);
     M1->run(FORWARD);
-  	leftSpeed = steeringValue;
+  	leftSpeed = leftBaseSpeed + steeringValue;
     rightSpeed = rightBaseSpeed + steeringValue;
+    M1->setSpeed(rightSpeed*0.4);
+    M2->setSpeed(leftSpeed*0.1);
     //if (count == 1){ 
       /*
       count = 0: left is 154 and right is 55
@@ -176,12 +178,14 @@ void loop() {
   }
   // if the line is to the right (or in the middle)
   // if line is in middle, steering value should be 0
-  else if(errorPWM > 0.2)
+  else if(errorPWM > 0.5)
   {
     M1->run(BACKWARD);
     M2->run(FORWARD);
-  	leftSpeed = steeringValue + steeringValue;
-    rightSpeed = rightBaseSpeed;
+    M1->setSpeed(rightSpeed*0.1);
+    M2->setSpeed(leftSpeed*0.4);
+  	leftSpeed = leftBaseSpeed + steeringValue;
+    rightSpeed = rightBaseSpeed + steeringValue;
   }
   else
   {
@@ -239,6 +243,12 @@ double speedByPercent(double speedPWM){
 int speedByPWM(double speedPercent){
   static_cast<int>(speedPercent*255);
 }
+
+double prop(double errorBySpeedPercent){
+	return kp*errorBySpeedPercent;
+}
+
+*/
 
 double prop(double errorBySpeedPercent){
 	return kp*errorBySpeedPercent;
