@@ -153,7 +153,7 @@ void loop() {
   steeringValue = proportionalControl(errorPWM);
   
   // if the line is to the left
-  if (errorPWM < -0.5)
+  if (errorPWM < -15)
   {
     M2->run(BACKWARD);
     M1->run(FORWARD);
@@ -162,7 +162,7 @@ void loop() {
 
   }
    // if the line is to the right
-   else if(errorPWM > 0.5)
+   else if(errorPWM > 15)
    {
      M1->run(BACKWARD);
      M2->run(FORWARD);
