@@ -64,6 +64,8 @@ void setup() {
   
   leftBaseSpeed = 100;
   rightBaseSpeed = 100;
+  leftSpeed = leftBaseSpeed + steeringValue;
+  rightSpeed = rightBaseSpeed + steeringValue;
   
   kp = 1; // when kp = 1, same as error (just truncated) -> kp just scales error the factor kp
   M1->setSpeed(rightBaseSpeed);
@@ -89,8 +91,8 @@ void loop() {
 
   M1->run(FORWARD);
   M2->run(FORWARD);
-  M1->setSpeed(leftSpeed*0.4);
-  M2->setSpeed(rightSpeed*0.4);
+  M1->setSpeed(rightSpeed*0.4);
+  M2->setSpeed(leftSpeed*0.4);
 
 /* //  Serial.print("farLeft: ");
   //Serial.println(analogRead(farLeft));
@@ -108,21 +110,21 @@ void loop() {
 /*Keeps Outside sensors at a high reading if middle sensor has not received input*/
   if (valMiddle > 300)
   {
-  newValLeft = valLeft;
-  newValRight = valRight;
+   newValLeft = valLeft;
+   newValRight = valRight;
   }
-   else if(valLeft > newValLeft || valRight > newValRight)
+   else if(valLeft > newValLeft && valLeft > newValRight)
     {
       newValLeft = valLeft;
-      newValRight = valRight;
+      newValRight = newValRight;
     }
+      else if(valRight > newValRight && valRight > newValLeft)
+      {
+       newValLeft = newValLeft;
+       newValRight = valRight;
+      }
    
-   else
-   {
-    newValLeft = newValLeft;
-    newValRight = newValRight;
-   }
-  
+
 
   
   // simulates analog readings from IR sensors
@@ -150,50 +152,31 @@ void loop() {
   steeringValue = proportionalControl(errorPWM);
   
   // if the line is to the left
-  if (errorPWM < -0.5){
+  if (errorPWM < -0.5)
+  {
     M2->run(BACKWARD);
     M1->run(FORWARD);
-  	leftSpeed = leftBaseSpeed + steeringValue;
-    rightSpeed = rightBaseSpeed + steeringValue;
     M1->setSpeed(rightSpeed*0.4);
     M2->setSpeed(leftSpeed*0.4);
-    //if (count == 1){ 
-      /*
-      count = 0: left is 154 and right is 55
-      count = 1: left is 190 and right is 10
-      
-     - need to check that speed will never be more than 255 and less than 0
-     - don't think need to worry about each time it will constantly add because inital reading will say move robot to steer left, IR sensors will
-       pick up new readings and steeringValue should adjust accordingly; when reach middle though doesn't reset to original base speed
-      
-    Serial.println("new test");
-    Serial.print("steeringValue");
-    Serial.println(steeringValue);
-    Serial.print("leftSpeed");
-    Serial.println(leftBaseSpeed);
-    Serial.print("rightSpeed");
-    Serial.println(rightBaseSpeed);
-    */
-   // }
+
   }
-  // if the line is to the right (or in the middle)
-  // if line is in middle, steering value should be 0
-  else if(errorPWM > 0.5)
-  {
-    M1->run(BACKWARD);
-    M2->run(FORWARD);
-    M1->setSpeed(rightSpeed*0.4);
-    M2->setSpeed(leftSpeed*0.4);
-  	leftSpeed = leftBaseSpeed + steeringValue;
-    rightSpeed = rightBaseSpeed + steeringValue;
-  }
-  else
-  {
-   M1->run(FORWARD);
-   M2->run(FORWARD);
-   M1->setSpeed(rightBaseSpeed * 0.4);
-   M2->setSpeed(leftBaseSpeed * 0.4);
-  }
+   // if the line is to the right
+   else if(errorPWM > 0.5)
+   {
+     M1->run(BACKWARD);
+     M2->run(FORWARD);
+     M1->setSpeed(rightSpeed*0.4);
+     M2->setSpeed(leftSpeed*0.4);
+
+   }
+     // if the line is in the middle
+     else
+     {
+       M1->run(FORWARD);
+       M2->run(FORWARD);
+       M1->setSpeed(rightSpeed * 0.4);
+       M2->setSpeed(leftSpeed * 0.4);
+     }
   
   Serial.print("leftSpeed");
   Serial.println(leftSpeed);
