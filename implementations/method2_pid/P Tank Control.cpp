@@ -113,16 +113,17 @@ void loop() {
    newValLeft = valLeft;
    newValRight = valRight;
   }
-   else if(valLeft > newValLeft && valLeft > newValRight)
-    {
-      newValLeft = valLeft;
-      newValRight = newValRight;
-    }
-      else if(valRight > newValRight && valRight > newValLeft)
-      {
+  else if(valLeft > newValLeft && 200 > newValRight)
+  {
+     newValLeft = valLeft;
+     newValRight = newValRight;
+  }
+  else if(valRight > newValRight && 200 > newValLeft)
+  {
        newValLeft = newValLeft;
        newValRight = valRight;
-      }
+  }
+   
    
 
 
