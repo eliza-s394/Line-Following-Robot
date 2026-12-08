@@ -1,7 +1,7 @@
 #include <Adafruit_MotorShield.h>
 Adafruit_MotorShield AFMS = Adafruit_MotorShield();
 Adafruit_DCMotor *M1 = AFMS.getMotor(2);
-Adafruit_DCMotor *M2 = AFMS.getMotor(4);
+Adafruit_DCMotor *M2 = AFMS.getMotor(1);
 /*
 Purpose: proportional control algorithm of PID
 Description: Incomplete functionality, see comments on line 109-111
@@ -78,30 +78,30 @@ int count = 0;
 void loop() {
   // read values of each IR sensor
   //int valFarLeft = analogRead(farLeft);
-  int valLeft = constrain(analogRead(left),120,600);
-  int valMiddle = constrain(analogRead(middle),120,600);
-  int valRight = constrain(analogRead(right),120,600);
+  int valLeft = constrain(analogRead(left),119,600);
+  int valMiddle = constrain(analogRead(middle)-130,119,600);
+  int valRight = constrain(analogRead(right),119,600);
  // int valFarRight = analogRead(farRight);
   //Serial.print("valLeft");
   //Serial.println(valLeft);
-
+ newValMiddle = valMiddle;
   M1->run(FORWARD);
   M2->run(FORWARD);
   M1->setSpeed(leftSpeed*0.4);
   M2->setSpeed(rightSpeed*0.4);
 
-/* //  Serial.print("farLeft: ");
+//  Serial.print("farLeft: ");
   //Serial.println(analogRead(farLeft));
   Serial.print("left: ");
-  Serial.println(valLeft);
+  Serial.println(newValLeft);
   Serial.print("middle: ");
-  Serial.println(valMiddle);
+  Serial.println(newValMiddle);
   Serial.print("right: ");
-  Serial.println(valRight);
+  Serial.println(newValRight);
  // Serial.print("farRight: ");
  // Serial.println(analogRead(farRight));
   Serial.println("newRound");
-  delay(4000);*/
+  //delay(200);
 
 /*Keeps Outside sensors at a high reading if middle sensor has not received input*/
   if (valMiddle > 300)
@@ -134,7 +134,7 @@ void loop() {
   // sends reading to 0 as to avoid negative weights in weighted calculation
   //int newValFarLeft = check(valFarLeft, lineAbsentBase);
   //int newValLeft = check(valLeft, lineAbsentBase);
-  int newValMiddle = check(valMiddle, lineAbsentBase);
+  //int newValMiddle = check(valMiddle, lineAbsentBase);
   //int newValRight = check(valRight, lineAbsentBase);
   //int newValFarRight = check(valFarRight, lineAbsentBase);
   
@@ -144,8 +144,9 @@ void loop() {
   double errorSpeedPercent;
   weightedAvg = calculateWeightedAvg(newValLeft-lineAbsentBase, newValMiddle-lineAbsentBase, newValRight-lineAbsentBase);
   errorPWM = weightedAvg;	
-  
+  Serial.println(errorPWM);
   steeringValue = proportionalControl(errorPWM);
+
   
   // if the line is to the left
   if (errorPWM < 0){
@@ -178,15 +179,17 @@ void loop() {
     rightSpeed = rightBaseSpeed + steeringValue;
   }
   
-  Serial.print("leftSpeed");
+  /*Serial.print("leftSpeed");
   Serial.println(leftSpeed);
   Serial.print("rightSpeed");
-  Serial.println(rightSpeed);
+  Serial.println(rightSpeed);*/
   
   
 }
 
 double calculateWeightedAvg(int valLeft, int valMiddle, int valRight){
+  Serial.print("valLeft");
+  Serial.println(valLeft);
   // parameters = the IR sensor readings = weights
   double sumOfWeights = valLeft + valMiddle + valRight;
   //double val1 = farLeftPos*valFarLeft;
@@ -226,6 +229,11 @@ int speedByPWM(double speedPercent){
   static_cast<int>(speedPercent*255);
 }
 
+double prop(double errorBySpeedPercent){
+	return kp*errorBySpeedPercent;
+}
+
+*/
 double prop(double errorBySpeedPercent){
 	return kp*errorBySpeedPercent;
 }
