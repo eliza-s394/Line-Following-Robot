@@ -1,7 +1,7 @@
 #include <Adafruit_MotorShield.h>
 Adafruit_MotorShield AFMS = Adafruit_MotorShield();
-Adafruit_DCMotor *M1 = AFMS.getMotor(4);
-Adafruit_DCMotor *M2 = AFMS.getMotor(3);
+Adafruit_DCMotor *rightMotor = AFMS.getMotor(4);
+Adafruit_DCMotor *leftMotor = AFMS.getMotor(3);
 /*
 Purpose: proportional control algorithm of PID
 Description: Incomplete functionality, see comments on line 109-111
@@ -66,14 +66,14 @@ void setup() {
   rightBaseSpeed = 100;
   
   kp = 1; // when kp = 1, same as error (just truncated) -> kp just scales error the factor kp
-  M1->setSpeed(rightBaseSpeed);
-  M2->setSpeed(leftBaseSpeed);
-  M1->run(BACKWARD);
-  M2->run(BACKWARD);
-  M1->run(RELEASE);
-  M2->run(RELEASE);
-  M1->run(FORWARD);
-  M2->run(FORWARD);
+  rightMotor->setSpeed(rightBaseSpeed);
+  leftMotor->setSpeed(leftBaseSpeed);
+  rightMotor->run(BACKWARD);
+  leftMotor->run(BACKWARD);
+  rightMotor->run(RELEASE);
+  leftMotor->run(RELEASE);
+  rightMotor->run(FORWARD);
+  leftMotor->run(FORWARD);
 
 
 
@@ -152,43 +152,43 @@ void loop() {
   Serial.println(steeringValue);
   // if the line is to the left
   if (errorPWM < -15){
-    M1->run(FORWARD);
-    M2->run(BACKWARD);
+    rightMotor->run(FORWARD);
+    leftMotor->run(BACKWARD);
   	leftSpeed = steeringValue*3;
     rightSpeed = steeringValue*3;
-    M1->setSpeed(rightSpeed);
-    M2->setSpeed(leftSpeed);
+    rightMotor->setSpeed(rightSpeed);
+    leftMotor->setSpeed(leftSpeed);
    
 
   }
 
   else if(errorPWM > 15)
   {
-    M1->run(BACKWARD);
-    M2->run(FORWARD);
+    rightMotor->run(BACKWARD);
+    leftMotor->run(FORWARD);
     
   	leftSpeed = steeringValue*3;
     rightSpeed = steeringValue*3;
-    M1->setSpeed(rightSpeed);
-    M2->setSpeed(leftSpeed);
+    rightMotor->setSpeed(rightSpeed);
+    leftMotor->setSpeed(leftSpeed);
   }
   else if(errorPWM < 0)
   {
   leftSpeed = leftBaseSpeed - steeringValue;
   rightSpeed = rightBaseSpeed + steeringValue;
-   M1->run(FORWARD);
-   M2->run(FORWARD);
-   M1->setSpeed(rightSpeed*0.7);
-   M2->setSpeed(leftSpeed*0.7);
+   rightMotor->run(FORWARD);
+   leftMotor->run(FORWARD);
+   rightMotor->setSpeed(rightSpeed*0.7);
+   leftMotor->setSpeed(leftSpeed*0.7);
   }
   else if(errorPWM > 0)
   {
    leftSpeed = leftBaseSpeed + steeringValue;
    rightSpeed = rightBaseSpeed - steeringValue;
-   M1->run(FORWARD);
-   M2->run(FORWARD);
-   M1->setSpeed(rightSpeed*0.7);
-   M2->setSpeed(leftSpeed*0.7);
+   rightMotor->run(FORWARD);
+   leftMotor->run(FORWARD);
+   rightMotor->setSpeed(rightSpeed*0.7);
+   leftMotor->setSpeed(leftSpeed*0.7);
   }
   
   Serial.print("leftSpeed");
