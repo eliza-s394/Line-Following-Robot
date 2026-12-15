@@ -1,39 +1,36 @@
-#include <Adafruit_MotorShield.h> 
+#include <Adafruit_MotorShield.h>
+Adafruit_MotorShield AFMS = Adafruit_MotorShield();
+Adafruit_DCMotor *M1 = AFMS.getMotor(4);
+Adafruit_DCMotor *M2 = AFMS.getMotor(3);
 
-Adafruit_MotorShield AFMS = Adafruit_MotorShield(); 
-Adafruit_DCMotor *M1 = AFMS.getMotor(2); 
-Adafruit_DCMotor *M2 = AFMS.getMotor(1); 
+// assigns IR sensor to a pin on the Arduino
+int left = A3;
+int middle = A2;
+int right = A1;
 
-// assigns IR sensor to a pin on the Arduino 
-int left = A3; 
-int middle = A2; 
-int right = A1; 
+// assigns a position value to each IR sensor
+// position values determined experimentally -> "directly" connected to the PWM error of the motors
+int leftPos = -30;
+int middlePos = 0;
+int rightPos = 30;
+int lineAbsentBase;
 
-// assigns a position value to each IR sensor 
-// position values determined experimentally -> "directly" connected to the PWM error of the motors 
-int leftPos = -30; 
-int middlePos = 0; 
-int rightPos = 30; 
+int newValLeft;
+int newValMiddle;
+int newValRight;
 
-int valLeft; 
-int valMiddle; 
-int valRight;
+// PID values
+double kp; 
+double proportion;
+int steeringValue;
 
-// PID values 
-double kp;  
-double kd;
-double proportion; 
-double derivative;
-int steeringValue; 
-unsigned long lastTime; 
- 
-// speed 
-int leftSpeed; 
-int rightSpeed; 
-int leftBaseSpeed; 
-int rightBaseSpeed;  
+// speed
+int leftSpeed;
+int rightSpeed;
+int leftBaseSpeed;
+int rightBaseSpeed; 
 
- 
+
 // assigns buttons to a pin on the Arduino
 int startButton = 6; 
 int timerButton1 = 5; 
@@ -47,300 +44,315 @@ int timer2LED = 8;
 int defaultLED = 7;  
 
 // sets each push button to correspond to a specific time
-int timer1 = 30*1000; 
-int timer2 = 45*1000; 
-int defaultTimer = 60*1000; // if no push button is pressed, default timer is used
+unsigned long timer1 = 30UL*1000; 
+unsigned long timer2 = 45UL*1000; 
+unsigned long defaultTimer = 60UL*1000; // if no push button is pressed, default timer is used
 
+// variables for push button / timer logic
 bool endOfTimer = false; 
 bool foundLine = false; 
 bool isRunning = false;
+bool isStopped = false;
+bool isStopping = false;
+int numStartPressed = 0; 
 
 unsigned long startTime; 
 unsigned long runTime; 
-int targetDuration; 
+unsigned long targetDuration; 
 
-
-void setup() { 
-  Serial.println("Adafruit Motorshield v2 - DC Motor test!"); 
-  if (!AFMS.begin())  
-  {         // create with the default frequency 1.6KHz 
-
-   // if (!AFMS.begin(1000)) {  // OR with a different frequency, say 1KHz 
-    Serial.println("Could not find Motor Shield. Check wiring."); 
-    while (1); 
-  } 
-  Serial.println("Motor Shield found.");
-
-  pinMode(left, INPUT); 
-  pinMode(middle, INPUT); 
-  pinMode(right, INPUT); 
-
-  pinMode(timerButton1, INPUT_PULLUP); 
-  pinMode(timerButton2, INPUT_PULLUP);  
-  pinMode(resetButton, INPUT_PULLUP); 
-  pinMode(startLED, OUTPUT); 
-  pinMode(timer1LED, OUTPUT); 
-  pinMode(timer2LED, OUTPUT); 
-  Serial.begin(9600); 
-
-  
-  leftBaseSpeed = 100; 
-  rightBaseSpeed = 100; 
-
-  
-  kp = 1; // when kp = 1, same as error (just truncated) -> kp just scales error the factor kp 
-  kd = 1;
-  lastTime = 0;
-  
-  setTimer(); 
-} // end of setup()
-
-void loop() { 
-  if (isRunning){ 
-     runRobot();  
-  } 
-  if (checkIfLineLost() || checkIfTimerEnded()){ 
-  	isRunning = false; 
-    stopRobot(); 
- }  
-
-} // end of loop()
-
+// buzzer
+int buzzer = 11;
+int noteA = 440;
 
 void runRobot(){ 
-  int lineAbsentBase = 120; // highest possible reading for white 
-  int lineDetectedThres = 600; // lowest possible reading for black  
+  Serial.println("Running Robot");
+  while (!foundLine){
+    findLine();
+  }
 
-  // read values of each IR sensor 
-  valLeft = constrain(analogRead(left),lineAbsentBase,lineDetectedThres); 
-  valMiddle = constrain(analogRead(middle),lineAbsentBase,lineDetectedThres); 
-  valRight = constrain(analogRead(right), lineAbsentBase,lineDetectedThres); 
-
-  findLine();
-
-  M1->setSpeed(rightSpeed*0.4); 
-  M2->setSpeed(leftSpeed*0.4); 
+  // read values of each IR sensor
+  int valLeft = constrain(analogRead(left),119,600);
+  int valMiddle = constrain(analogRead(middle)-130,119,600);
+  int valRight = constrain(analogRead(right),119,600);
+  /* DEBUGGING PURPOSES
+  Serial.print("valLeft");
+  Serial.println(valLeft);
+  Serial.print("valRight: ");
+  Serial.println(valRight);
+  */
   
-  /*Keeps Outside sensors at a high reading if middle sensor has not received input*/ 
-  int newValMiddle; 
-  int newValRight; 
-  int newValLeft; 
-
-  if (valMiddle > 300) 
-  { 
-   newValLeft = valLeft; 
-   newValRight = valRight; 
-  } 
-  else if(valLeft > newValLeft && 200 > newValRight) 
-  { 
-     newValLeft = valLeft; 
-     newValRight = newValRight; 
-  } 
-  else if(valRight > newValRight && 200 > newValLeft) 
-  {
-       newValLeft = newValLeft; 
-       newValRight = valRight; 
-  } 
-
   newValMiddle = valMiddle;
-  double weightedAvg; 
-  double errorPWM; 
-  double errorSpeedPercent; 
+  M1->run(FORWARD);
+  M2->run(FORWARD);
+  M1->setSpeed(leftSpeed*0.4);
+  M2->setSpeed(rightSpeed*0.4);
 
-  unsigned long currentTime = millis();
-  lastTime = currentTime;
+ /* DEBUGGING PURPOSES
+  Serial.print("left: ");
+  Serial.println(newValLeft);
+  Serial.print("middle: ");
+  Serial.println(newValMiddle);
+  Serial.print("right: ");
+  Serial.println(newValRight);
+  */
 
-  weightedAvg = calculateWeightedAvg(newValLeft-lineAbsentBase, newValMiddle-lineAbsentBase, newValRight-lineAbsentBase);   
-  errorPWM = weightedAvg;
-
-  steeringValue = proportionalControl(errorPWM); 
+/*Keeps Outside sensors at a high reading if middle sensor has not received input*/
+  if (valMiddle > 300)
+  {
+  newValLeft = valLeft;
+  newValRight = valRight;
+  }
+   else if(valLeft > newValLeft || valRight > newValRight)
+    {
+      newValLeft = valLeft;
+      newValRight = valRight;
+    }
+   
+   else
+   {
+    newValLeft = newValLeft;
+    newValRight = newValRight;
+   }
+  
+  /* DEBUGGING PURPOSES
+  Simulates anlog readings from IR sensors
+  valFarLeft = 30;
+  valLeft = 30;
+  valMiddle = 30; 
+  valRight = 400;
+  valFarRight = 34;*/
+  
+  double weightedAvg;
+  double errorPWM;
+  double errorSpeedPercent;
+  weightedAvg = calculateWeightedAvg(newValLeft-lineAbsentBase, newValMiddle-lineAbsentBase, newValRight-lineAbsentBase);
+  errorPWM = weightedAvg;	
+  // Serial.println(errorPWM);
+  steeringValue = proportionalControl(errorPWM);
 
   
-  // if the line is to the left 
-  if (errorPWM < -15) 
-  { 
-    M2->run(BACKWARD); 
-    M1->run(FORWARD); 
-    M1->setSpeed(rightSpeed*0.4); 
-    M2->setSpeed(leftSpeed*0.4); 
-  } 
+  // if the line is to the left
+  if (errorPWM < 0){
+  	leftSpeed = leftBaseSpeed + steeringValue;
+    rightSpeed = rightBaseSpeed - steeringValue;
 
-   // if the line is to the right 
-   else if(errorPWM > 15) 
-   { 
-     M1->run(BACKWARD); 
-     M2->run(FORWARD); 
-     M1->setSpeed(rightSpeed*0.4); 
-     M2->setSpeed(leftSpeed*0.4); 
-   } 
-
-     // if the line is in the middle 
-     else 
-     { 
-       M1->run(FORWARD); 
-       M2->run(FORWARD); 
-       M1->setSpeed(rightSpeed * 0.4); 
-       M2->setSpeed(leftSpeed * 0.4); 
-     } 
-
-  Serial.print("leftSpeed"); 
-  Serial.println(leftSpeed); 
-  Serial.print("rightSpeed"); 
+    /** DEBUGGING PURPOSES
+    Serial.println("new test");
+    Serial.print("steeringValue");
+    Serial.println(steeringValue);
+    Serial.print("leftSpeed");
+    Serial.println(leftBaseSpeed);
+    Serial.print("rightSpeed");
+    Serial.println(rightBaseSpeed);
+    */
+   // }
+  }
+  // if the line is to the right (or in the middle)
+  // if line is in middle, steering value should be 0
+  else{
+  	leftSpeed = leftBaseSpeed - steeringValue;
+    rightSpeed = rightBaseSpeed + steeringValue;
+  }
+  
+  /* DEBUGGING PURPOSES
+  Serial.print("leftSpeed");
+  Serial.println(leftSpeed);
+  Serial.print("rightSpeed");
   Serial.println(rightSpeed);
+  */
+  Serial.println("End of runRobot");
+
 
 }  // end of runRobot()
 
 void findLine(){ 
-  M1->run(FORWARD); 
-  M2->run(FORWARD); 
-  if ((valMiddle) > 300){ 
-    foundLine = true; 
-    digitalWrite(startLED, HIGH); 
-    startTime = millis(); 
-  } 
+  Serial.println("Finding line");
+  M1->setSpeed(rightBaseSpeed*0.7);
+  M2->setSpeed(leftBaseSpeed*0.7);
+  M1->run(FORWARD);
+  M2->run(FORWARD);
 
-} // end of findLine()
+  int valLeft = constrain(analogRead(left),119,600);
+  int valMiddle = constrain(analogRead(middle)-130,119,600);
+  int valRight = constrain(analogRead(right),119,600);
+
+  if ((valLeft > 300) || (valMiddle > 300) || (valRight > 300)){
+    Serial.println("Found Line");
+    foundLine = true;
+    digitalWrite(startLED, HIGH);
+    startTime = millis();
+  }
+} 
 
 bool checkIfTimerEnded(){ 
   runTime= millis() - startTime; 
+  Serial.println("checkIfEnded");
   if (targetDuration < runTime){
     return true; 
   }
   return false;
 } // end of checkIfTimerEnded
 
-bool checkIfLineLost(){ 
-   int startTimeLostLine; 
-   int timeLineLost;  
-   if ((valLeft && valMiddle && valRight) < 150){ 
-       startTimeLostLine = millis(); 
-   } 
-
-  while ((valLeft && valMiddle && valRight) < 150){ 
-  	timeLineLost = millis() - startTimeLostLine; 
-      if (timeLineLost > (10*1000)){ 
-        return true; 
-        } 
-  } 
-  return false; 
-
-} // end of checkifLineLost
-
-/* TO DO: 
-// IF LINE LOST, HAVE ROBOT STOP AND TRY TO FIND LINE. PAUSE TIMER. 
-// IF DON’T TRY TO FIND LINE, HAVE ROBOT STOP AND SHUT OFF 
-// CALCULATE ROUGH DISTANCE TRAVELED SINCE THE TIME IT LOST THE LINE 
-// TURN 180 DEGREES, TRAVEL IN THAT DIRECTION FOR SAME NUMBER OF SEC IT HAD LOST THE LINE 
-// STOP 
-// CHECK ALL FOUR DIRECTIONS 
-// IF NOT FOUND LINE, SHUT DONW 
-*/
+void stoppingRobot(){
+  Serial.println("Stopping Robot");
+  for (int i = 0.4; i > 0; i-=0.01){
+    M1->setSpeed(rightSpeed*i);
+    M2->setSpeed(leftSpeed*i);
+    M1->run(FORWARD);
+    M2->run(FORWARD);
+    delay(200);
+  }
+  isStopping = false;
+  isStopped = true;
+}
 
 void stopRobot(){ 
-  int n = leftSpeed;  
-  int m = rightSpeed; 
-  bool isStopped = false; 
-  for (int i = n; i > 0; i -= 30){ 
-    if ((rightSpeed-i) <= 0){ 
-      M1->setSpeed(0); 
-    }
-    else{ 
-      M1->setSpeed(rightSpeed-i); 
-    } 
-  }  
-  for (int j = n; j > 0; j -= 30){ 
-    if ((leftSpeed-j) <= 0){ 
-      M2->setSpeed(0);            
-    } 
-    else{ 
-      M2->setSpeed(leftSpeed-j); 
-    } 
-  } 
-
-  if (isStopped){ 
-    M1->run(RELEASE); 
-    M2->run(RELEASE); 
-  } 
-  else{ 
-    M1->run(FORWARD); 
-    M2->run(FORWARD); 
-  } 
-
+  M1->setSpeed(0);
+  M2->setSpeed(0);
+  M1->run(RELEASE);
+  M2->run(RELEASE);
   digitalWrite(startLED, LOW); 
   digitalWrite(timer1LED, LOW); 
   digitalWrite(timer2LED, LOW); 
+  digitalWrite(defaultLED, LOW);
 } 
 
+
 void setTimer(){ 
-  int numStartPressed = 0; 
-  while (numStartPressed < 2) { 
+//  Serial.println(timer1);
+//  Serial.println(timer2);
+//  Serial.println(defaultTimer);
+  targetDuration = defaultTimer;
+  while (numStartPressed < 1){ 
     if(digitalRead(timerButton1) == 0){ 
   	  targetDuration = timer1; 
+      Serial.print("Target Duration");
+      Serial.println(targetDuration);
       digitalWrite(timer1LED, HIGH); 
       digitalWrite(timer2LED, LOW); 
+      digitalWrite(defaultLED, LOW);
       } 
 
     else if(digitalRead(timerButton2) == 0){ 
   	  targetDuration = timer2;
+      Serial.print("Target Duration");
+      Serial.println(targetDuration);
       digitalWrite(timer2LED, HIGH); 
       digitalWrite(timer1LED, LOW); 
+      digitalWrite(defaultLED, LOW);
      } 
      else if(digitalRead(resetButton) == 0){ 
       targetDuration = defaultTimer; 
       numStartPressed = 0; 
+      Serial.print("Target Duration");
+      Serial.println(targetDuration);
+      digitalWrite(defaultLED, HIGH);
       digitalWrite(timer1LED, LOW); 
       digitalWrite(timer2LED, LOW); 
      } 
      else if(digitalRead(startButton) == 0){ 
       digitalWrite(startLED, HIGH); 
-      delay(200); 
-      digitalWrite(startLED, LOW); 
+      delay(1500); 
+      digitalWrite(startLED, LOW);
       numStartPressed += 1;  
      } 
-  } 
-  if (digitalRead(startButton) == 0) { 
-    digitalWrite(startLED, HIGH); 
-      delay(200); 
+  }  
+  Serial.println("exit while loop");
+  Serial.print("numStart Pressed");
+  Serial.println(numStartPressed);
+  Serial.print(digitalRead(startButton));
+  while (numStartPressed == 1){
+    if (digitalRead(startButton) == 0){
+      Serial.println("isRunning now true");
+      digitalWrite(startLED, HIGH); 
+      delay(1500); 
       digitalWrite(startLED, LOW); 
-  	  isRunning = true; 
-  } 
+      numStartPressed += 1;
+  	  isRunning = true;
+    }
+  }
 } 
 
-double calculateWeightedAvg(int valLeft, int valMiddle, int valRight){ 
-  // parameters = the IR sensor readings = weights 
-  double sumOfWeights = valLeft + valMiddle + valRight; 
 
-  double val1 = leftPos*valLeft; 
-  double val2 = middlePos*valMiddle; 
-  double val3 = rightPos*valRight; 
+void setup() {
+  Serial.println("Adafruit Motorshield v2 - DC Motor test!");
 
-  double numerator = val1 + val2 + val3; 
-  double weightedAvg = numerator / sumOfWeights; 
-
-  return weightedAvg; 
-} // end of calculateWeighteAvg()
+  if (!AFMS.begin()) 
+  {         // create with the default frequency 1.6KHz
+   // if (!AFMS.begin(1000)) {  // OR with a different frequency, say 1KHz
+    Serial.println("Could not find Motor Shield. Check wiring.");
+    while (1);
+  }
+  Serial.println("Motor Shield found.");
 
 
+  // put your setup code here, to run once:
+  pinMode(left, INPUT); 
+  pinMode(middle, INPUT); 
+  pinMode(right, INPUT); 
+  pinMode(startButton, INPUT_PULLUP);
+  pinMode(timerButton1, INPUT_PULLUP); 
+  pinMode(timerButton2, INPUT_PULLUP);  
+  pinMode(resetButton, INPUT_PULLUP); 
+  pinMode(startLED, OUTPUT); 
+  pinMode(timer1LED, OUTPUT); 
+  pinMode(timer2LED, OUTPUT);
+  pinMode(defaultLED, OUTPUT);
+  pinMode(buzzer, OUTPUT); 
+  pinMode(left, INPUT);
+  pinMode(middle, INPUT);
+  pinMode(right, INPUT);
+  Serial.begin(9600);
+  lineAbsentBase = 120;
+  
+  leftBaseSpeed = 100;
+  rightBaseSpeed = 100;
+  
+  kp = 1.0; // when kp = 1, same as error (just truncated) -> kp just scales error the factor kp
+  setTimer();
+} // end of setup()
 
-double proportionalControl(double errorPWM){ 
-  int prop = static_cast<int>(kp*errorPWM); 
-  if (prop < 0){ 
-    return -prop; 
+void loop() {
+   if (isRunning){ 
+     runRobot();  
+    if (checkIfTimerEnded()){ 
+  	  isRunning = false; 
+      isStopping = true;
+    } 
   } 
-  return prop; 
-} // end of proportionalControl()
-
-/*double derivativeControl(double newError, newTime){
-  int deltaError= newError - lastError;
-  unsigned long deltaT = newTime - lastTime;
-  deriv = deltaError/deltaT
-  return static_cast<int>(kd*deriv);
+  else if (isStopping){
+    stoppingRobot();
+    tone(buzzer, noteA, 500);
+  }
+  else if (isStopped){
+    stopRobot();
+  } 
 }
 
-double integralControl(double errorPWM){
-  integral += errorPWM *dt;
-  ki*integral;
+double calculateWeightedAvg(int valLeft, int valMiddle, int valRight){
+  // parameters = the IR sensor readings = weights
+  double sumOfWeights = valLeft + valMiddle + valRight;
+  double val1 = leftPos*valLeft;
+  double val2 = middlePos*valMiddle;
+  double val3 = rightPos*valRight;
+  double numerator = val1 + val2 + val3;
+  double weightedAvg = numerator / sumOfWeights;
+  return weightedAvg;
 }
- 
 
- */
+// checks if IR sensor is below the base threshold
+double check(int val, int base){
+  if (val < base){
+  	return base;
+  }
+  return val;
+}
+
+double proportionalControl(double errorPWM){
+  int prop = static_cast<int>(kp*errorPWM);
+  if (prop < 0){
+  	return -prop;
+  }
+  return prop;
+}
+
