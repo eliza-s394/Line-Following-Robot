@@ -1,7 +1,3 @@
-/* 
-Test / simulation of implementation of push buttons to set timer for robot to run.
-This works.
-*/
 // assigns IR sensor to a pin on the Arduino 
 int left = A3; 
 int middle = A2; 
@@ -49,6 +45,7 @@ unsigned long timer1 = 30UL*1000;
 unsigned long timer2 = 45UL*1000; 
 unsigned long defaultTimer = 60UL*1000; // if no push button is pressed, default timer is used
 
+// variables for push button / timer logic
 bool endOfTimer = false; 
 bool foundLine = false; 
 bool isRunning = false;
@@ -56,11 +53,13 @@ bool isStopped = false;
 bool isStopping = false;
 int numStartPressed = 0; 
 
-
-
 unsigned long startTime; 
 unsigned long runTime; 
 unsigned long targetDuration; 
+
+// buzzer
+int buzzer = 11;
+int noteA = 440;
 
 
 void runRobot(){ 
@@ -109,6 +108,7 @@ void setTimer(){
 //  Serial.println(timer1);
 //  Serial.println(timer2);
 //  Serial.println(defaultTimer);
+
   while (numStartPressed < 1){ 
     if(digitalRead(timerButton1) == 0){ 
   	  targetDuration = timer1; 
@@ -166,7 +166,8 @@ void setup() {
   pinMode(resetButton, INPUT_PULLUP); 
   pinMode(startLED, OUTPUT); 
   pinMode(timer1LED, OUTPUT); 
-  pinMode(timer2LED, OUTPUT); 
+  pinMode(timer2LED, OUTPUT);
+  pinMode(buzzer, OUTPUT); 
   Serial.begin(9600); 
 
   
@@ -191,6 +192,7 @@ void loop() {
   } 
   else if (isStopping){
     stoppingRobot();
+    tone(buzzer, noteA, 500);
   }
   else if (isStopped){
     stopRobot();
