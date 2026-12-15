@@ -1,80 +1,121 @@
 /* 
-* Created by Eliza Sicard on 11/7/2026
-* Program lights up different LEDs to reflect the state of the robot (initalizing, 
-initalized, running, and finished/completed; only one LED lights up at a time
-* Need to edit and clean it up, but logic works
-
+** Program lights up different LEDs to reflect the state of the robot (initializing, 
+   initialized, running, and finished/completed; only one LED lights up at a time
+** Push buttons set how long LED lights up (i.e. how long robot will run for). 
+*  Does not include a default state, if include default state would most likely want to include a reset button
+*  Right now programmed so once select a time, cannot change it 
+*  Probably should add logic to make sure start push button can't be pressed multiple times
+** Need to edit and clean it up, but logic works
 */
 
-int initLED = 13; // blue LED (lights up when void setup() runs)
-int initCompletedLED = 12; // green LED
+int initLED = 13;  // blue LED (lights up when void setup() runs)
+int initCompletedLED = 12;  // green LED
 int runningLED = 11; // white LED
-int finishedLED = 10; // red LED
-int startButton = 2; // starts the program (runs "void loop()")
+int finishedLED = 10; // red LED// red LED
+int startButton = 7; // starts the program (runs "void loop()", push button on the left 
+int thirtySecButton = 6; // middle push button (should rename to timerOneButton)
+int fortyFiveSecButton = 5; // right push button (should rename to timerTwoButton)
 
 bool isInitializing = false;
 bool isInitalized = false;
 bool isRunning = false;
 bool isFinished = false;
 
-void setup()
-{
+unsigned long startTime;
+unsigned long runTime;
+unsigned long duration;
+int targetDuration;
+int counter = 0;
+bool setTime = false;
+
+void setup() {
   Serial.begin(9600);
   isInitializing = true;
   Serial.println("Intializing");
   pinMode(initLED, OUTPUT);
 
   if (isInitializing){
-  	digitalWrite(initLED, HIGH); // blue LED lights up when Initializing
+  	digitalWrite(initLED, HIGH);
   }
   else{
   	digitalWrite(initLED, LOW);
   }
   
-  // configures pins
   pinMode(initCompletedLED, OUTPUT);
   pinMode(runningLED, OUTPUT);
   pinMode(finishedLED, OUTPUT);
   pinMode(startButton, INPUT_PULLUP);
+  pinMode(thirtySecButton, INPUT_PULLUP);
+  pinMode(fortyFiveSecButton, INPUT_PULLUP);
   
   isInitalized = true;
   
-  if(isInitalized){
-    Serial.print("Intialized");
-  	digitalWrite(initLED, LOW);
-    digitalWrite(initCompletedLED, HIGH); // green LED lights up when initialization is completed
+  // continously checks checks whether one of the push buttons is pressed
+  // before continuing through void setup(). need while loop because setup() 
+  // only runs once
+  while (!setTime){
+  	if(digitalRead(thirtySecButton) == 0){
+  		targetDuration = 30*1000;
+    	Serial.println("30");
+        setTime = true;
+  	}
+  	if(digitalRead(fortyFiveSecButton) == 0){
+  		targetDuration = 45*1000;
+    	Serial.println("45");
+      	setTime = true;
+  	}
   }
   
+  // at the end of setup() (so after timer is set), the robot 
+  // has finished intializing 
+  if(isInitalized){
+    Serial.println("Intialized");
+  	digitalWrite(initLED, LOW);
+    digitalWrite(initCompletedLED, HIGH);
+  }
 }
-
-void loop()
-{
-  Serial.println("Running");
-  // turns white LED on to represent root now in Run state once push button is pressed
-  if (digitalRead(startButton) == 0){  // see INPUT_PULLUP Documentation and info about Pull-Up Resistors
+void loop() {
+  // continously checks if start button is pressed
+  if (digitalRead(startButton) == 0){
     isInitalized = false;
     isRunning = true;
+    counter = 1;
     digitalWrite(initCompletedLED, LOW);
     digitalWrite(runningLED, HIGH);
+    runTime = millis()-startTime;
+  }
+  // this condition is only true once, technically could be boolean variable instead
+  // makes sure that startTime is not reset to another time once robot runs
+   if (counter == 1){
+    startTime = millis();
+    Serial.println(startTime);
   }
   
-  // main program that controls robot (see runRobot()) runs, if the robot is in the 'run' state
   if (isRunning){
   	runRobot();
   }
-  // when runRobot() finsihes, redLED turns on
   else if (isFinished){
   	digitalWrite(runningLED, LOW);
     digitalWrite(finishedLED, HIGH);
   }
- 
-}
-
-void runRobot(){
-  	delay(5000); // placeholder for rest of runRobot() body
   
-  	// when main body of runRobot is done, transitioning to Completed state
-    isRunning = false;
-    isFinished = true;
 }
-
+ void runRobot(){
+   counter = 0; 
+   digitalWrite(runningLED, HIGH);
+   delay(5000);
+   duration = millis()-startTime;
+   Serial.print("duration");
+   Serial.println(duration);
+   Serial.print("targetDuration");
+   Serial.println(targetDuration);
+   
+   // will stop running runRobot() if time robot has been runing since 
+   // started (i.e. duration) is longer than target duratino
+   if (duration > (targetDuration)){
+   		Serial.println("This works");
+   		isRunning = false;   
+   		isFinished = true;
+  }
+    
+}
