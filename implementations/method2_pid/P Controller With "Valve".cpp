@@ -1,7 +1,7 @@
 #include <Adafruit_MotorShield.h>
 Adafruit_MotorShield AFMS = Adafruit_MotorShield();
-Adafruit_DCMotor *M1 = AFMS.getMotor(2);
-Adafruit_DCMotor *M2 = AFMS.getMotor(1);
+Adafruit_DCMotor *M1 = AFMS.getMotor(4);
+Adafruit_DCMotor *M2 = AFMS.getMotor(3);
 /*
 Purpose: proportional control algorithm of PID
 Description: Incomplete functionality, see comments on line 109-111
@@ -87,8 +87,8 @@ void loop() {
  newValMiddle = valMiddle;
   M1->run(FORWARD);
   M2->run(FORWARD);
-  M1->setSpeed(leftSpeed*0.4);
-  M2->setSpeed(rightSpeed*0.4);
+  M1->setSpeed(leftSpeed*0.5);
+  M2->setSpeed(rightSpeed*0.5);
 
 //  Serial.print("farLeft: ");
   //Serial.println(analogRead(farLeft));
@@ -151,8 +151,8 @@ void loop() {
   // if the line is to the left
   if (errorPWM < 0){
     count += 1;
-  	leftSpeed = leftBaseSpeed + steeringValue;
-    rightSpeed = rightBaseSpeed - steeringValue;
+  	leftSpeed = leftBaseSpeed - steeringValue;
+    rightSpeed = rightBaseSpeed + steeringValue;
     //if (count == 1){ 
       /*
       count = 0: left is 154 and right is 55
@@ -175,8 +175,8 @@ void loop() {
   // if the line is to the right (or in the middle)
   // if line is in middle, steering value should be 0
   else{
-  	leftSpeed = leftBaseSpeed - steeringValue;
-    rightSpeed = rightBaseSpeed + steeringValue;
+  	leftSpeed = leftBaseSpeed + steeringValue;
+    rightSpeed = rightBaseSpeed - steeringValue;
   }
   
   /*Serial.print("leftSpeed");
@@ -229,11 +229,6 @@ int speedByPWM(double speedPercent){
   static_cast<int>(speedPercent*255);
 }
 
-double prop(double errorBySpeedPercent){
-	return kp*errorBySpeedPercent;
-}
-
-*/
 double prop(double errorBySpeedPercent){
 	return kp*errorBySpeedPercent;
 }
