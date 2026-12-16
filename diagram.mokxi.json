@@ -1,0 +1,1009 @@
+{
+  "version": 1,
+  "name": "Mokxi In-Depth Timer Simulation",
+  "lockCode": true,
+  "parts": [
+    {
+      "id": "p1",
+      "type": "motorshield2",
+      "props": {},
+      "x": 0,
+      "y": 0,
+      "rot": 0,
+      "locked": true
+    },
+    {
+      "id": "uno1",
+      "type": "uno",
+      "props": {},
+      "x": 420,
+      "y": -100,
+      "rot": 0,
+      "locked": true
+    },
+    {
+      "id": "dcmotor1",
+      "type": "dcmotor",
+      "props": {
+        "model": "custom",
+        "voltage": 6,
+        "rpm": 200,
+        "resistance": 6,
+        "inertia": 120,
+        "back_emf": 0.85
+      },
+      "x": -220,
+      "y": 120,
+      "rot": 0,
+      "locked": true
+    },
+    {
+      "id": "battery1",
+      "type": "battery",
+      "props": {
+        "kind": "9v",
+        "charge": 100,
+        "capacity": 0,
+        "holder": "leads",
+        "on": true
+      },
+      "x": -80,
+      "y": 240,
+      "rot": 0,
+      "locked": true
+    },
+    {
+      "id": "tcrt50001",
+      "type": "tcrt5000",
+      "props": {
+        "threshold": 0.5
+      },
+      "x": -200,
+      "y": 620,
+      "rot": 0,
+      "locked": true
+    },
+    {
+      "id": "tcrt50002",
+      "type": "tcrt5000",
+      "props": {
+        "threshold": 0.5
+      },
+      "x": 60,
+      "y": 520,
+      "rot": 0,
+      "locked": true
+    },
+    {
+      "id": "tcrt50003",
+      "type": "tcrt5000",
+      "props": {
+        "threshold": 0.5
+      },
+      "x": 300,
+      "y": 600,
+      "rot": 0,
+      "locked": true
+    },
+    {
+      "id": "rockerswitch2",
+      "type": "rockerswitch",
+      "props": {},
+      "x": -220,
+      "y": 360,
+      "rot": 180,
+      "locked": true
+    },
+    {
+      "id": "dcmotor2",
+      "type": "dcmotor",
+      "props": {
+        "model": "custom",
+        "voltage": 6,
+        "rpm": 200,
+        "resistance": 6,
+        "inertia": 120,
+        "back_emf": 0.85
+      },
+      "x": -380,
+      "y": 260,
+      "rot": 0,
+      "locked": true
+    },
+    {
+      "id": "led1",
+      "type": "led",
+      "props": {
+        "color": "green"
+      },
+      "x": 1160,
+      "y": 540,
+      "rot": 0,
+      "locked": true
+    },
+    {
+      "id": "btn1",
+      "type": "pushbutton",
+      "props": {
+        "bounce": "typical"
+      },
+      "x": 1020,
+      "y": 600,
+      "rot": 90,
+      "locked": true
+    },
+    {
+      "id": "btn2",
+      "type": "pushbutton",
+      "props": {
+        "bounce": "typical"
+      },
+      "x": 1200,
+      "y": 600,
+      "rot": 90,
+      "locked": true
+    },
+    {
+      "id": "btn3",
+      "type": "pushbutton",
+      "props": {
+        "bounce": "typical"
+      },
+      "x": 1360,
+      "y": 600,
+      "rot": 90,
+      "locked": true
+    },
+    {
+      "id": "btn4",
+      "type": "pushbutton",
+      "props": {
+        "bounce": "typical"
+      },
+      "x": 1520,
+      "y": 600,
+      "rot": 90,
+      "locked": true
+    },
+    {
+      "id": "bb2",
+      "type": "breadboard",
+      "props": {},
+      "x": 860,
+      "y": 460,
+      "rot": 0,
+      "locked": true
+    },
+    {
+      "id": "led2",
+      "type": "led",
+      "props": {
+        "color": "yellow"
+      },
+      "x": 1320,
+      "y": 540,
+      "rot": 0,
+      "locked": true
+    },
+    {
+      "id": "led3",
+      "type": "led",
+      "props": {
+        "color": "white"
+      },
+      "x": 1480,
+      "y": 540,
+      "rot": 0,
+      "locked": true
+    },
+    {
+      "id": "led4",
+      "type": "led",
+      "props": {
+        "color": "blue"
+      },
+      "x": 1660,
+      "y": 560,
+      "rot": 0,
+      "locked": true
+    },
+    {
+      "id": "r1",
+      "type": "resistor",
+      "props": {
+        "value": 240,
+        "power": "1/4 W"
+      },
+      "x": 1160,
+      "y": 520,
+      "rot": 90,
+      "locked": true
+    },
+    {
+      "id": "r2",
+      "type": "resistor",
+      "props": {
+        "value": 240,
+        "power": "1/4 W"
+      },
+      "x": 1340,
+      "y": 520,
+      "rot": 90,
+      "locked": true
+    },
+    {
+      "id": "r3",
+      "type": "resistor",
+      "props": {
+        "value": 240,
+        "power": "1/4 W"
+      },
+      "x": 1480,
+      "y": 520,
+      "rot": 90,
+      "locked": true
+    },
+    {
+      "id": "r4",
+      "type": "resistor",
+      "props": {
+        "value": 330,
+        "power": "1/4 W"
+      },
+      "x": 1660,
+      "y": 520,
+      "rot": 90,
+      "locked": true
+    },
+    {
+      "id": "buzzer1",
+      "type": "buzzer",
+      "props": {},
+      "x": 1760,
+      "y": 520,
+      "rot": 0,
+      "locked": true
+    }
+  ],
+  "wires": [
+    {
+      "id": "w4",
+      "from": "battery1:V-",
+      "to": "p1:GND",
+      "color": "#2f6fed",
+      "bends": [
+        {
+          "x": 0,
+          "y": 460
+        },
+        {
+          "x": 140,
+          "y": 460
+        },
+        {
+          "x": 140,
+          "y": -60
+        },
+        {
+          "x": 120,
+          "y": -60
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w5",
+      "from": "p1:SDA",
+      "to": "uno1:SDA",
+      "color": "#8a5cf5",
+      "bends": [
+        {
+          "x": 60,
+          "y": -100
+        },
+        {
+          "x": 540,
+          "y": -100
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w6",
+      "from": "p1:SCL",
+      "to": "uno1:SCL",
+      "color": "#20b2c6",
+      "bends": [
+        {
+          "x": 80,
+          "y": -140
+        },
+        {
+          "x": 520,
+          "y": -140
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w9",
+      "from": "uno1:GNDc",
+      "to": "p1:VIN-",
+      "color": "#2f6fed",
+      "bends": [
+        {
+          "x": 620,
+          "y": 420
+        },
+        {
+          "x": 80,
+          "y": 420
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w3",
+      "from": "uno1:5V",
+      "to": "p1:5V",
+      "color": "#e14b4b",
+      "bends": [
+        {
+          "x": 580,
+          "y": 380
+        },
+        {
+          "x": 420,
+          "y": 380
+        },
+        {
+          "x": 420,
+          "y": -20
+        },
+        {
+          "x": 100,
+          "y": -20
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w1",
+      "from": "dcmotor1:1",
+      "to": "p1:M1A",
+      "color": "#e14b4b",
+      "bends": [
+        {
+          "x": -260,
+          "y": 160
+        },
+        {
+          "x": -260,
+          "y": 40
+        },
+        {
+          "x": -20,
+          "y": 40
+        },
+        {
+          "x": -20,
+          "y": 80
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w2",
+      "from": "dcmotor1:2",
+      "to": "p1:M1B",
+      "color": "#2f6fed",
+      "bends": [
+        {
+          "x": -260,
+          "y": 200
+        },
+        {
+          "x": -260,
+          "y": 240
+        },
+        {
+          "x": -60,
+          "y": 240
+        },
+        {
+          "x": -60,
+          "y": 100
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w8",
+      "from": "bb2:tp8",
+      "to": "uno1:5V",
+      "color": "#e14b4b",
+      "bends": [
+        {
+          "x": 1060,
+          "y": 340
+        },
+        {
+          "x": 580,
+          "y": 340
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w10",
+      "from": "bb2:tn9",
+      "to": "uno1:GNDb",
+      "color": "#2f6fed",
+      "bends": [
+        {
+          "x": 1080,
+          "y": 460
+        },
+        {
+          "x": 600,
+          "y": 460
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w13",
+      "from": "tcrt50001:VCC",
+      "to": "bb2:tp2",
+      "color": "#e14b4b",
+      "bends": [
+        {
+          "x": -140,
+          "y": 900
+        },
+        {
+          "x": 920,
+          "y": 900
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w14",
+      "from": "tcrt50001:GND",
+      "to": "bb2:tn1",
+      "color": "#2f6fed",
+      "bends": [
+        {
+          "x": -120,
+          "y": 980
+        },
+        {
+          "x": 900,
+          "y": 980
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w15",
+      "from": "tcrt50001:AO",
+      "to": "uno1:A1",
+      "color": "#d94f9c",
+      "bends": [
+        {
+          "x": -80,
+          "y": 940
+        },
+        {
+          "x": 700,
+          "y": 940
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w16",
+      "from": "tcrt50002:VCC",
+      "to": "bb2:tp4",
+      "color": "#e14b4b",
+      "bends": [
+        {
+          "x": 120,
+          "y": 840
+        },
+        {
+          "x": 960,
+          "y": 840
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w17",
+      "from": "tcrt50002:GND",
+      "to": "bb2:tn3",
+      "color": "#2f6fed",
+      "bends": [
+        {
+          "x": 140,
+          "y": 1040
+        },
+        {
+          "x": 940,
+          "y": 1040
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w18",
+      "from": "tcrt50002:AO",
+      "to": "uno1:A2",
+      "color": "#d94f9c",
+      "bends": [
+        {
+          "x": 180,
+          "y": 780
+        },
+        {
+          "x": 720,
+          "y": 780
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w19",
+      "from": "tcrt50003:VCC",
+      "to": "bb2:tp6",
+      "color": "#e14b4b",
+      "bends": [
+        {
+          "x": 360,
+          "y": 1080
+        },
+        {
+          "x": 1020,
+          "y": 1080
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w20",
+      "from": "tcrt50003:GND",
+      "to": "bb2:tn5",
+      "color": "#2f6fed",
+      "bends": [
+        {
+          "x": 380,
+          "y": 1120
+        },
+        {
+          "x": 980,
+          "y": 1120
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w21",
+      "from": "tcrt50003:AO",
+      "to": "uno1:A3",
+      "color": "#d94f9c",
+      "bends": [
+        {
+          "x": 420,
+          "y": 1160
+        },
+        {
+          "x": 740,
+          "y": 1160
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w7",
+      "from": "p1:VIN+",
+      "to": "rockerswitch2:2",
+      "color": "#e14b4b",
+      "bends": [
+        {
+          "x": 60,
+          "y": 420
+        },
+        {
+          "x": -140,
+          "y": 420
+        },
+        {
+          "x": -140,
+          "y": 360
+        },
+        {
+          "x": -200,
+          "y": 360
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w22",
+      "from": "battery1:V+",
+      "to": "rockerswitch2:1",
+      "color": "#2f6fed",
+      "bends": [
+        {
+          "x": -40,
+          "y": 460
+        },
+        {
+          "x": -80,
+          "y": 460
+        },
+        {
+          "x": -80,
+          "y": 320
+        },
+        {
+          "x": -160,
+          "y": 320
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w23",
+      "from": "dcmotor2:1",
+      "to": "p1:M2A",
+      "color": "#e14b4b",
+      "bends": [
+        {
+          "x": -460,
+          "y": 300
+        },
+        {
+          "x": -460,
+          "y": 80
+        },
+        {
+          "x": -20,
+          "y": 80
+        },
+        {
+          "x": -20,
+          "y": 120
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w24",
+      "from": "dcmotor2:2",
+      "to": "p1:M2B",
+      "color": "#2f6fed",
+      "bends": [
+        {
+          "x": -420,
+          "y": 340
+        },
+        {
+          "x": -420,
+          "y": 120
+        },
+        {
+          "x": -20,
+          "y": 120
+        },
+        {
+          "x": -20,
+          "y": 140
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w12",
+      "from": "bb2:tp50",
+      "to": "bb2:bp50",
+      "color": "#e14b4b",
+      "bends": [
+        {
+          "x": 2060,
+          "y": 640
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w25",
+      "from": "bb2:tn49",
+      "to": "bb2:bn49",
+      "color": "#2f6fed",
+      "bends": [
+        {
+          "x": 2040,
+          "y": 660
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w29",
+      "from": "uno1:6",
+      "to": "bb2:i10",
+      "color": "#1f9d55",
+      "bends": [
+        {
+          "x": 760,
+          "y": -100
+        },
+        {
+          "x": 1060,
+          "y": -100
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w30",
+      "from": "uno1:5",
+      "to": "bb2:i27",
+      "color": "#7a8290",
+      "bends": [
+        {
+          "x": 780,
+          "y": -260
+        },
+        {
+          "x": 1400,
+          "y": -260
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w31",
+      "from": "uno1:4",
+      "to": "bb2:i35",
+      "color": "#20b2c6",
+      "bends": [
+        {
+          "x": 800,
+          "y": -220
+        },
+        {
+          "x": 1560,
+          "y": -220
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w32",
+      "from": "uno1:3",
+      "to": "bb2:i19",
+      "color": "#e8a33d",
+      "bends": [
+        {
+          "x": 820,
+          "y": -180
+        },
+        {
+          "x": 1240,
+          "y": -180
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w33",
+      "from": "uno1:7",
+      "to": "bb2:j24",
+      "color": "#e8a33d",
+      "bends": [
+        {
+          "x": 740,
+          "y": -300
+        },
+        {
+          "x": 1340,
+          "y": -300
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w34",
+      "from": "uno1:8",
+      "to": "bb2:j41",
+      "color": "#20b2c6",
+      "bends": [
+        {
+          "x": 700,
+          "y": -340
+        },
+        {
+          "x": 1680,
+          "y": -340
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w35",
+      "from": "uno1:9",
+      "to": "bb2:j32",
+      "color": "#7a8290",
+      "bends": [
+        {
+          "x": 680,
+          "y": -380
+        },
+        {
+          "x": 1500,
+          "y": -380
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w36",
+      "from": "uno1:10",
+      "to": "bb2:j16",
+      "color": "#1f9d55",
+      "bends": [
+        {
+          "x": 660,
+          "y": -420
+        },
+        {
+          "x": 1180,
+          "y": -420
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w37",
+      "from": "bb2:g26",
+      "to": "bb2:g25",
+      "color": "#e8a33d",
+      "bends": [
+        {
+          "x": 1380,
+          "y": 600
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w38",
+      "from": "bb2:j47",
+      "to": "bb2:tn39",
+      "color": "#2f6fed",
+      "bends": [
+        {
+          "x": 1800,
+          "y": 520
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w39",
+      "from": "bb2:f46",
+      "to": "uno1:11",
+      "color": "#8a5cf5",
+      "bends": [
+        {
+          "x": 1780,
+          "y": 600
+        },
+        {
+          "x": 1760,
+          "y": 600
+        },
+        {
+          "x": 1760,
+          "y": -140
+        },
+        {
+          "x": 640,
+          "y": -140
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w11",
+      "from": "bb2:b13",
+      "to": "bb2:bn10",
+      "color": "#2f6fed",
+      "bends": [
+        {
+          "x": 1120,
+          "y": 760
+        },
+        {
+          "x": 1100,
+          "y": 760
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w27",
+      "from": "bb2:b30",
+      "to": "bb2:bn25",
+      "color": "#2f6fed",
+      "bends": [
+        {
+          "x": 1460,
+          "y": 780
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w26",
+      "from": "bb2:b22",
+      "to": "bb2:bn18",
+      "color": "#2f6fed",
+      "bends": [
+        {
+          "x": 1300,
+          "y": 780
+        }
+      ],
+      "locked": true
+    },
+    {
+      "id": "w28",
+      "from": "bb2:b38",
+      "to": "bb2:bn31",
+      "color": "#2f6fed",
+      "bends": [
+        {
+          "x": 1620,
+          "y": 780
+        }
+      ],
+      "locked": true
+    }
+  ],
+  "drawings": [
+    {
+      "id": "d1",
+      "kind": "pen",
+      "points": [
+        {
+          "x": -142.38820452775082,
+          "y": -419.75430955979994
+        },
+        {
+          "x": -159.05487119441747,
+          "y": -464.19875400424434
+        }
+      ],
+      "color": "ink",
+      "width": "thin"
+    }
+  ],
+  "projects": {
+    "*": {
+      "files": {
+        "sketch.ino": "// Mokxi.\n// This circuit has no board, so Run simulates the parts only.\n// Add a board and pick a program in its Firmware panel: the editor then shows\n// that program's source, and Run builds what you type here for that board.\n\nvoid setup() {\n  pinMode(13, OUTPUT);\n  Serial.begin(115200);\n}\n\nvoid loop() {\n  digitalWrite(13, HIGH);\n  delay(500);\n  digitalWrite(13, LOW);\n  delay(500);\n}\n"
+      },
+      "main": "sketch.ino"
+    },
+    "uno1": {
+      "files": {
+        "sketch.ino": "/* \nDate Created: 12/15/2026 \n\nPurpose: This program simulates the integration of the push buttons, LEDs, and overall timer\nwith the robot. It takes advantage of the Serial Monitor and delay() function to mimic the different states the\nrobot goes through. \n\nDetailed Description: There are 4 push buttons: start, timer1, timer2, and reset. Each push button corresponds to a\ndifferent LED (startLED, timer1LED, timer2LED, and defaultLED). When the robot is powered on (i.e. Arduino), the user can \nset a timer for how long the robot will run after the initial detection of the line (toggle between timer1, timer2, and default timer). \nIn this iteration, the reset button acts as a third timer by defaulting to a specific time. In addition, after the \ntimer ends, the robot stops and the program is essentially over. The robot needs to be restarted and program needs to start \nfrom the beginning in order to have robot follow the line again.\n\nFuture Work: Change the default mode to the robot running continuously until manually stopped or shut off. Instead of \nrobot shutting down after timer ends, include the option to run the robot again (e.g. if the start button is pressed a third time)\n\n*/\n// assigns push buttons to a pin on the Arduino\nint startButton = 6; \nint timerButton1 = 5; \nint timerButton2 = 4; \nint resetButton = 3; \n \n// assigns LED to a pin on the Arduino\nint startLED = 10; \nint timer1LED = 9; \nint timer2LED = 8; \nint defaultLED = 7;  \n\n// sets each push button to correspond to a specific time\nunsigned long timer1 = 30UL*1000; \nunsigned long timer2 = 45UL*1000; \nunsigned long defaultTimer = 60UL*1000; // if no timer push button is pressed, default timer is used\n\n// variables for push button & timer logic\nbool endOfTimer = false; \nbool foundLine = false; \nbool isRunning = false;\nbool isStopping = false;\nbool isStopped = false;\n\nint numStartPressed = 0; \n\nunsigned long startTime; \nunsigned long runTime; \nunsigned long targetDuration; \n\n// variables for buzzer logic\nint buzzer = 11;\nint note = 440;\n\n// simulates robot moving forward to find line\nvoid findLine(){ \n  Serial.println(\"Finding line\");\n  delay(5000);\n  Serial.println(\"Found line\");\n  foundLine = true; \n  digitalWrite(startLED, HIGH); \n  startTime = millis(); \n} // end of findLine()\n\n// main code\nvoid runRobot(){ \n  Serial.println(\"Running Robot\");\n  if (!foundLine){\n  findLine();\n  }\n  delay(200);\n  Serial.println(\"End of runRobot\");\n}  // end of runRobot()\n\n// checks if timer ended\nbool checkIfTimerEnded(){ \n  runTime = millis() - startTime; // calculates overall runtime at the specific instant \n  Serial.println(\"checkIfTimerEnded\");\n  if (targetDuration < runTime){ // checks if passed targetDuration (if timer ended)\n    return true; \n  }\n  return false;\n} // end of checkIfTimerEnded()\n\n// simulates slowing the motors to a stop\nvoid stoppingRobot(){\n  Serial.println(\"Stopping Robot\");\n  isStopping = false;\n  isStopped = true;\n} // end of stoppingRobot()\n\n// simulates final state for robot (completely stopped & LEDS turned off\nvoid stopRobot(){ \n  Serial.println(\"Stopped Robot\");\n  digitalWrite(startLED, LOW); \n  digitalWrite(timer1LED, LOW); \n  digitalWrite(timer2LED, LOW); \n} // end of stopRobot()\n\nvoid setTimer(){ \n  /* FOR DEBUGGING\n  Serial.println(timer1);\n  Serial.println(timer2);\n  Serial.println(defaultTimer);\n  */\n\n  targetDuration = defaultTimer;\n\n  // allows user to change the timer until start button is pressed (i.e. while numStartPressed < 1)\n  while (numStartPressed < 1){ \n    if(digitalRead(timerButton1) == 0){ \n  \t  targetDuration = timer1; \n      Serial.print(\"Target Duration\");\n      Serial.println(targetDuration);\n      digitalWrite(timer1LED, HIGH); \n      digitalWrite(timer2LED, LOW); \n      digitalWrite(defaultLED, LOW);\n      } \n\n    else if(digitalRead(timerButton2) == 0){ \n  \t  targetDuration = timer2;\n      Serial.print(\"Target Duration\");\n      Serial.println(targetDuration);\n      digitalWrite(timer2LED, HIGH); \n      digitalWrite(timer1LED, LOW); \n      digitalWrite(defaultLED, LOW);\n     } \n     else if(digitalRead(resetButton) == 0){ \n      targetDuration = defaultTimer; \n      numStartPressed = 0; \n      Serial.print(\"Target Duration\");\n      Serial.println(targetDuration);\n      digitalWrite(defaultLED, HIGH);\n      digitalWrite(timer1LED, LOW); \n      digitalWrite(timer2LED, LOW); \n     } \n     // first time start button is pressed, the start LED turns on for 3 seconds to indicate\n     // timer is set and cannot be changed\n     else if(digitalRead(startButton) == 0){ \n      digitalWrite(startLED, HIGH); \n      delay(3000); \n      digitalWrite(startLED, LOW);\n      numStartPressed += 1;  \n     } \n  }  \n  Serial.println(\"exited first while loop in setup\");\n  Serial.println(\"numStart Pressed 1\");\n\n  // after start button is pressed once,  checks if it is pressed a second time\n  // second time start button is pressed, robot is now able to run\n  while (numStartPressed == 1){\n    if (digitalRead(startButton) == 0){\n      Serial.println(\"isRunning now true\");\n      digitalWrite(startLED, HIGH); \n      delay(3000); \n      digitalWrite(startLED, LOW); \n      numStartPressed += 1;\n  \t  isRunning = true;\n    }\n  }\n} \n\n// initialization, runs once\nvoid setup() { \n  pinMode(startButton, INPUT_PULLUP);\n  pinMode(timerButton1, INPUT_PULLUP); \n  pinMode(timerButton2, INPUT_PULLUP);  \n  pinMode(resetButton, INPUT_PULLUP); \n  pinMode(startLED, OUTPUT); \n  pinMode(defaultLED, OUTPUT);\n  pinMode(timer1LED, OUTPUT); \n  pinMode(timer2LED, OUTPUT);\n  pinMode(buzzer, OUTPUT); \n  Serial.begin(9600); \n \n  setTimer(); \n} // end of setup()\n\n// main loop\nvoid loop() { \n  if (isRunning){\n    runRobot();  \n    if (checkIfTimerEnded()){ \n  \t  isRunning = false; \n      isStopping = true;\n    } \n  } \n  else if (isStopping){\n    stoppingRobot();\n    tone(buzzer, note, 500); // buzzer plays once when robot comes to a complete stop\n  }\n  else if (isStopped){\n    stopRobot(); // keeps robot stopped for the rest of the program \n                // (must restart robot and run program again to have robot follow line again)\n  } \n\n} // end of loop()\n"
+      },
+      "main": "sketch.ino"
+    }
+  }
+}
