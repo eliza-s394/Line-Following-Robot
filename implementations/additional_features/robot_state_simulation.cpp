@@ -1,11 +1,13 @@
 /* 
+** Simulated in TinkerCAD and then built the circuit. 
+** Serves as a general simulation. 
 ** Program lights up different LEDs to reflect the state of the robot (initializing, 
    initialized, running, and finished/completed; only one LED lights up at a time
 ** Push buttons set how long LED lights up (i.e. how long robot will run for). 
 *  Does not include a default state, if include default state would most likely want to include a reset button
 *  Right now programmed so once select a time, cannot change it 
 *  Probably should add logic to make sure start push button can't be pressed multiple times
-** Need to edit and clean it up, but logic works
+** Need to edit and clean it up, but logic works; learned how millis() function works and pull-up pins of the Arduino
 */
 
 int initLED = 13;  // blue LED (lights up when void setup() runs)
