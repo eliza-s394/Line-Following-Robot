@@ -2,7 +2,7 @@
 Date Created: 12/15/2026 
 
 Purpose: This program simulates the integration of the push buttons, LEDs, and overall timer
-with the robot. It takes advantage of the Serial Monitor and delay() function to mimic the different states the
+with the robot in Arduino. It takes advantage of the Serial Monitor and delay() function to mimic the different states the
 robot goes through. 
 
 Detailed Description: There are 4 push buttons: start, timer1, timer2, and reset. Each push button corresponds to a
