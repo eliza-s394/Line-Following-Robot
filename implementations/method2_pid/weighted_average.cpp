@@ -2,9 +2,8 @@
 Purpose: calculate the weighted average to determine where the line is (which IR sensor does or does not
 see the line); takes the IR sensors as the weights
 
-Thought Process: added new method check() that sends an IR sensor reading to 0 if it is below the base threshold (lineAbsentBase) for a
-white surface; changed position values to reflect the PWM/speed error (experimentally determined the speed error)
-Date Updated: November 21, 2026
+Date Updated: December 15, 2026
+Update reflects use of only 3 IR sensors.
 */
 
 // assigns IR sensor to a pin on the Arduino
@@ -14,16 +13,22 @@ int middle = A2;
 int right = A3;
 int farRight = A4;
 
-// assigns a position value to each IR sensor
-// position values determined experimentally -> "directly" connected to the PWM error of the motors
-int farLeftPos = -60;
+//  assigns a position value to each IR sensor
+//int farLeftPos = -2;
 int leftPos = -30;
 int middlePos = 0;
 int rightPos = 30;
-int farRightPos = 60;
+//int farRightPos = 2;
+int lineAbsentThres;
 int lineAbsentBase;
 
-
+double calculateWeightedAvg(int valLeft, int valMiddle, int valRight){
+  // parameters = the IR sensor readings = weights
+  float sumOfWeights = valLeft + valMiddle + valRight;
+  float numerator = (leftPos*valLeft) + (middlePos*valMiddle) + (rightPos*valRight); 
+  float weightedAvg = numerator / sumOfWeights;
+  return weightedAvg;
+}
 void setup() {
   // put your setup code here, to run once:
   pinMode(farLeft, INPUT);
@@ -32,18 +37,21 @@ void setup() {
   pinMode(right, INPUT);
   pinMode(farRight, INPUT);
   Serial.begin(9600);
-  lineAbsentBase = 35;
 
-  
+  lineAbsentThres = 35;
+  lineAbsentBase = 120;
+
 }
+
 void loop() {
+  // put your main code here, to run repeatedly:
+  
   // read values of each IR sensor
-  int valFarLeft = analogRead(farLeft);
+ // int valFarLeft = analogRead(farLeft);
   int valLeft = analogRead(left);
   int valMiddle= analogRead(middle);
-  int valFarRight = analogRead(farRight);
+ //int valFarRight = analogRead(farRight);
   int valRight = analogRead(right);
-  
 /*
    Serial.print("farLeft: ");
   Serial.println(analogRead(farLeft));
@@ -59,47 +67,11 @@ void loop() {
   delay(4000);
 
 */
-  
-  // simulates analog readings from IR sensors
-  valFarLeft = 400;
-  valLeft = 400;
-  valMiddle = 30; 
-  valRight = 38;
-  valFarRight = 34;
-  
-  // checks valid IR sensor readings; if below base threshold over white surface, 
-  // sends reading to 0 as to avoid negative weights in weighted calculation
-  int newValFarLeft = check(valFarLeft, lineAbsentBase);
-  int newValLeft = check(valLeft, lineAbsentBase);
-  int newValMiddle = check(valMiddle, lineAbsentBase);
-  int newValRight = check(valRight, lineAbsentBase);
-  int newValFarRight = check(valFarRight, lineAbsentBase);
-  
-  double weightedAvg;
-  double errorPWM;
-  weightedAvg = calculateWeightedAvg(newValFarLeft-lineAbsentBase, newValLeft-lineAbsentBase, newValMiddle-lineAbsentBase, newValRight-lineAbsentBase, newValFarRight-lineAbsentBase);
-  errorPWM = weightedAvg;	
-  Serial.println(weightedAvg);
-  
+  Serial.println(calculateWeightedAvg(119-lineAbsentBase, 119-lineAbsentBase, 600-lineAbsentBase)); // outputs -1.01
+  //Serial.println(calculateWeightedAvg(32, 400, 20, 35,30)); // outputs -0.71
+
+  delay(1000);
 }
 
-double calculateWeightedAvg(int valFarLeft, int valLeft, int valMiddle, int valRight, int valFarRight){
-  // parameters = the IR sensor readings = weights
-  double sumOfWeights = valFarLeft + valLeft + valMiddle + valRight + valFarRight;
-  double val1 = farLeftPos*valFarLeft;
-  double val2 = leftPos*valLeft;
-  double val3 = middlePos*valMiddle;
-  double val4 = rightPos*valRight;
-  double val5 = farRightPos*valFarRight;
-  double numerator = val1 + val2 + val3 + val4 + val5;
-  double weightedAvg = numerator / sumOfWeights;
-  return weightedAvg;
-}
 
-// checks if IR sensor is below the base threshold
-double check(int val, int base){
-  if (val < base){
-  	return base;
-  }
-  return val;
-}
+
