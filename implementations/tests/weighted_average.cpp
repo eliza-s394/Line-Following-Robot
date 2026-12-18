@@ -7,11 +7,11 @@ Update reflects use of only 3 IR sensors.
 */
 
 // assigns IR sensor to a pin on the Arduino
-int farLeft = A0;
+//int farLeft = A0;
 int left = A1;
 int middle = A2;
 int right = A3;
-int farRight = A4;
+//int farRight = A4;
 
 //  assigns a position value to each IR sensor
 //int farLeftPos = -2;
