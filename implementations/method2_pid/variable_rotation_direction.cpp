@@ -9,11 +9,9 @@ Adafruit_DCMotor *M1 = AFMS.getMotor(2);
 Adafruit_DCMotor *M2 = AFMS.getMotor(1);
 
 // assigns IR sensor to a pin on the Arduino
-int farLeft = A4;
 int left = A3;
 int middle = A2;
 int right = A1;
-int farRight = A0;
 
 // assigns a position value to each IR sensor
 // position values determined experimentally -> "directly" connected to the PWM error of the motors
