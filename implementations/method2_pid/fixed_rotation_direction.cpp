@@ -49,13 +49,10 @@ void setup() {
   Serial.println("Motor Shield found.");
 
   // put your setup code here, to run once:
-  pinMode(farLeft, INPUT);
   pinMode(left, INPUT);
   pinMode(middle, INPUT);
   pinMode(right, INPUT);
-  pinMode(farRight, INPUT);
   Serial.begin(9600);
-  Serial.println("hello");
   lineAbsentBase = 120;
   
   leftBaseSpeed = 100;
