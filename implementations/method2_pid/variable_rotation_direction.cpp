@@ -1,5 +1,5 @@
 /*
-Name: Variable Rotation Direction
+Name of Program: Variable Rotation Direction (Equivalent to "P Tank Control.cpp")
 Description: This program enables the robot to move handle sharp turns well. However on straight lines and curved lines, the robot oscillates. 
 This is achieved by rotating one wheel backward and the other forward.
 */
