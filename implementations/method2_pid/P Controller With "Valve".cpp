@@ -1,12 +1,14 @@
+/*
+Name of Program: Variable Rotation Direction
+Description: This program enables the robot to move smoothly along straight and curved lines. While the robot is able to follow 
+turns greater than 90 degrees, the turns are wide compared to the Fixed Rotation Direction Program.
+*/
+
 #include <Adafruit_MotorShield.h>
 Adafruit_MotorShield AFMS = Adafruit_MotorShield();
 Adafruit_DCMotor *M1 = AFMS.getMotor(4);
 Adafruit_DCMotor *M2 = AFMS.getMotor(3);
-/*
-Purpose: proportional control algorithm of PID
-Description: Incomplete functionality, see comments on line 109-111
-Date Created: November 21, 2026
-*/
+
 // assigns IR sensor to a pin on the Arduino
 int farLeft = A4;
 int left = A3;
@@ -16,11 +18,9 @@ int farRight = A0;
 
 // assigns a position value to each IR sensor
 // position values determined experimentally -> "directly" connected to the PWM error of the motors
-//int farLeftPos = -60;
 int leftPos = -30;
 int middlePos = 0;
 int rightPos = 30;
-//int farRightPos = 60;
 int lineAbsentBase;
 
 int newValLeft;
@@ -51,7 +51,6 @@ void setup() {
   }
   Serial.println("Motor Shield found.");
 
-
   // put your setup code here, to run once:
   pinMode(farLeft, INPUT);
   pinMode(left, INPUT);
@@ -77,67 +76,51 @@ int count = 0;
 
 void loop() {
   // read values of each IR sensor
-  //int valFarLeft = analogRead(farLeft);
+
   int valLeft = constrain(analogRead(left),119,600);
   int valMiddle = constrain(analogRead(middle)-130,119,600);
   int valRight = constrain(analogRead(right),119,600);
- // int valFarRight = analogRead(farRight);
-  //Serial.print("valLeft");
-  //Serial.println(valLeft);
- newValMiddle = valMiddle;
+  
+  newValMiddle = valMiddle;
+  
   M1->run(FORWARD);
   M2->run(FORWARD);
   M1->setSpeed(leftSpeed*0.5);
   M2->setSpeed(rightSpeed*0.5);
 
-//  Serial.print("farLeft: ");
-  //Serial.println(analogRead(farLeft));
+/* Used for troubleshooting
   Serial.print("left: ");
   Serial.println(newValLeft);
   Serial.print("middle: ");
   Serial.println(newValMiddle);
   Serial.print("right: ");
   Serial.println(newValRight);
- // Serial.print("farRight: ");
- // Serial.println(analogRead(farRight));
   Serial.println("newRound");
-  //delay(200);
+*/
 
-/*Keeps Outside sensors at a high reading if middle sensor has not received input*/
+ // Keeps Outside sensors at a high reading if middle sensor has not received input
   if (valMiddle > 300)
   {
-  newValLeft = valLeft;
-  newValRight = valRight;
+  	newValLeft = valLeft;
+  	newValRight = valRight;
   }
-   else if(valLeft > newValLeft || valRight > newValRight)
-    {
-      newValLeft = valLeft;
-      newValRight = valRight;
-    }
-   
+  else if(valLeft > newValLeft || valRight > newValRight)
+  {
+    newValLeft = valLeft;
+    newValRight = valRight;
+  } 
    else
-   {
+  {
     newValLeft = newValLeft;
     newValRight = newValRight;
    }
   
-
-  
-  // simulates analog readings from IR sensors
+  // simulates analog readings from IR sensors; used for troubleshooting
  /* valFarLeft = 30;
   valLeft = 30;
   valMiddle = 30; 
   valRight = 400;
   valFarRight = 34;*/
-  
-  // checks valid IR sensor readings; if below base threshold over white surface, 
-  // sends reading to 0 as to avoid negative weights in weighted calculation
-  //int newValFarLeft = check(valFarLeft, lineAbsentBase);
-  //int newValLeft = check(valLeft, lineAbsentBase);
-  //int newValMiddle = check(valMiddle, lineAbsentBase);
-  //int newValRight = check(valRight, lineAbsentBase);
-  //int newValFarRight = check(valFarRight, lineAbsentBase);
-  
   
   double weightedAvg;
   double errorPWM;
@@ -150,28 +133,10 @@ void loop() {
   
   // if the line is to the left
   if (errorPWM < 0){
-    count += 1;
   	leftSpeed = leftBaseSpeed - steeringValue;
     rightSpeed = rightBaseSpeed + steeringValue;
-    //if (count == 1){ 
-      /*
-      count = 0: left is 154 and right is 55
-      count = 1: left is 190 and right is 10
-      
-     - need to check that speed will never be more than 255 and less than 0
-     - don't think need to worry about each time it will constantly add because inital reading will say move robot to steer left, IR sensors will
-       pick up new readings and steeringValue should adjust accordingly; when reach middle though doesn't reset to original base speed
-      
-    Serial.println("new test");
-    Serial.print("steeringValue");
-    Serial.println(steeringValue);
-    Serial.print("leftSpeed");
-    Serial.println(leftBaseSpeed);
-    Serial.print("rightSpeed");
-    Serial.println(rightBaseSpeed);
-    */
-   // }
   }
+	  
   // if the line is to the right (or in the middle)
   // if line is in middle, steering value should be 0
   else{
@@ -184,7 +149,6 @@ void loop() {
   Serial.print("rightSpeed");
   Serial.println(rightSpeed);*/
   
-  
 }
 
 double calculateWeightedAvg(int valLeft, int valMiddle, int valRight){
@@ -192,22 +156,12 @@ double calculateWeightedAvg(int valLeft, int valMiddle, int valRight){
   Serial.println(valLeft);
   // parameters = the IR sensor readings = weights
   double sumOfWeights = valLeft + valMiddle + valRight;
-  //double val1 = farLeftPos*valFarLeft;
   double val1 = leftPos*valLeft;
   double val2 = middlePos*valMiddle;
   double val3 = rightPos*valRight;
-  //double val5 = farRightPos*valFarRight;
   double numerator = val1 + val2 + val3;
   double weightedAvg = numerator / sumOfWeights;
   return weightedAvg;
-}
-
-// checks if IR sensor is below the base threshold
-double check(int val, int base){
-  if (val < base){
-  	return base;
-  }
-  return val;
 }
 
 double proportionalControl(double errorPWM){
@@ -218,19 +172,3 @@ double proportionalControl(double errorPWM){
   return prop;
 }
 
-/*
-// converts PWM to % (0 to 1)
-double speedByPercent(double speedPWM){
-  return(speedPWM/255);
-}
-
-// converts % to PWM (PWM can only be an integer value)
-int speedByPWM(double speedPercent){
-  static_cast<int>(speedPercent*255);
-}
-
-double prop(double errorBySpeedPercent){
-	return kp*errorBySpeedPercent;
-}
-
-*/
