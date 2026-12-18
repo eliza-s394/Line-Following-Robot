@@ -1,7 +1,8 @@
 /*
 Name of Program: Fixed Rotation Direction; it is equivalent to "P Controller with 'Valve'"
-Description: This program enables the robot to move smoothly along straight and curved lines. While the robot is able to follow 
-turns greater than 90 degrees, the turns are wide compared to the Variable Rotation Direction Program.
+Description: This program enables the robot to move smoothly along straight and curved lines. This is achieved by 
+increasing the speed of one motor and decreasing the speed of the other motor. While the robot is able to follow 
+turns greater than 90 degrees, the turns are wide compared to the Variable Rotation Direction Program. 
 */
 
 #include <Adafruit_MotorShield.h>
@@ -10,11 +11,9 @@ Adafruit_DCMotor *M1 = AFMS.getMotor(4);
 Adafruit_DCMotor *M2 = AFMS.getMotor(3);
 
 // assigns IR sensor to a pin on the Arduino
-int farLeft = A4;
 int left = A3;
 int middle = A2;
 int right = A1;
-int farRight = A0;
 
 // assigns a position value to each IR sensor
 // position values determined experimentally -> "directly" connected to the PWM error of the motors
@@ -29,9 +28,7 @@ int newValRight;
 
 // PID values
 double kp; 
-double kd;
 double proportion;
-double derivative;
 int steeringValue;
 
 // speed
@@ -152,8 +149,6 @@ void loop() {
 }
 
 double calculateWeightedAvg(int valLeft, int valMiddle, int valRight){
-  Serial.print("valLeft");
-  Serial.println(valLeft);
   // parameters = the IR sensor readings = weights
   double sumOfWeights = valLeft + valMiddle + valRight;
   double val1 = leftPos*valLeft;
