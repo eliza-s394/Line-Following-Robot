@@ -1,7 +1,7 @@
 /*
-Name of Program: Variable Rotation Direction
+Name of Program: Fixed Rotation Direction
 Description: This program enables the robot to move smoothly along straight and curved lines. While the robot is able to follow 
-turns greater than 90 degrees, the turns are wide compared to the Fixed Rotation Direction Program.
+turns greater than 90 degrees, the turns are wide compared to the Variable Rotation Direction Program.
 */
 
 #include <Adafruit_MotorShield.h>
